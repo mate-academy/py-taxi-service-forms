@@ -9,9 +9,10 @@
     <div class="card-body">
       <form action="" method="POST" novalidate>
         {% csrf_token %}
+        <input type="hidden" name="cancel_url" value="{{ cancel_url }}">
         {{ form|crispy }}
         <input class="btn btn-primary" type="submit" value="Submit">
-        <a href="{% url 'taxi:car-list' %}" class="btn btn-light">Cancel</a>
+        <a href="{{ cancel_url }}" class="btn btn-light">Cancel</a>
       </form>
     </div>
   </section>
