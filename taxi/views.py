@@ -102,7 +102,7 @@ class CarUpdateView(LoginRequiredMixin, CancelUrlMixin, generic.UpdateView):
     success_url = reverse_lazy("taxi:car-list")
 
 
-class CarDeleteView(LoginRequiredMixin, generic.DeleteView):
+class CarDeleteView(LoginRequiredMixin, CancelUrlMixin, generic.DeleteView):
     model = Car
     fields = "__all__"
     success_url = reverse_lazy("taxi:car-list")
