@@ -1,8 +1,13 @@
+from urllib.parse import urlsplit
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
+from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import generic
 from django.contrib.auth.mixins import LoginRequiredMixin
 
+from .forms import CarForm
 from .models import Driver, Car, Manufacturer
 
 
@@ -27,11 +32,52 @@ def index(request):
     return render(request, "taxi/index.html", context=context)
 
 
+class CancelUrlMixin:
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        request = self.request
+        previous_url = (
+            request.POST.get("cancel_url") if request.method == "POST"
+            else request.headers.get("Referer")
+        )
+        if url_has_allowed_host_and_scheme(
+            previous_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ) and urlsplit(previous_url).path != request.path:
+            context["cancel_url"] = previous_url
+        else:
+            context["cancel_url"] = str(self.success_url)
+        return context
+
+
 class ManufacturerListView(LoginRequiredMixin, generic.ListView):
     model = Manufacturer
-    context_object_name = "manufacturer_list"
-    template_name = "taxi/manufacturer_list.html"
     paginate_by = 5
+
+
+class ManufacturerCreateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.CreateView
+):
+    model = Manufacturer
+    fields = "__all__"
+    success_url = reverse_lazy("taxi:manufacturer-list")
+
+
+class ManufacturerUpdateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.UpdateView
+):
+    model = Manufacturer
+    fields = "__all__"
+    success_url = reverse_lazy("taxi:manufacturer-list")
+
+
+class ManufacturerDeleteView(
+    LoginRequiredMixin, CancelUrlMixin, generic.DeleteView
+):
+    model = Manufacturer
+    fields = "__all__"
+    success_url = reverse_lazy("taxi:manufacturer-list")
 
 
 class CarListView(LoginRequiredMixin, generic.ListView):
@@ -42,6 +88,24 @@ class CarListView(LoginRequiredMixin, generic.ListView):
 
 class CarDetailView(LoginRequiredMixin, generic.DetailView):
     model = Car
+
+
+class CarCreateView(LoginRequiredMixin, CancelUrlMixin, generic.CreateView):
+    model = Car
+    form_class = CarForm
+    success_url = reverse_lazy("taxi:car-list")
+
+
+class CarUpdateView(LoginRequiredMixin, CancelUrlMixin, generic.UpdateView):
+    model = Car
+    form_class = CarForm
+    success_url = reverse_lazy("taxi:car-list")
+
+
+class CarDeleteView(LoginRequiredMixin, CancelUrlMixin, generic.DeleteView):
+    model = Car
+    fields = "__all__"
+    success_url = reverse_lazy("taxi:car-list")
 
 
 class DriverListView(LoginRequiredMixin, generic.ListView):

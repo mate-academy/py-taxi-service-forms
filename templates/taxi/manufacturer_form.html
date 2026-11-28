@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <section class="card shadow-sm mt-4" style="max-width: 42rem;">
+    <div class="card-header bg-white py-3">
+      <h1 class="h3 mb-0">{{ object|yesno:"Update,Create" }} Manufacturer</h1>
+    </div>
+    <div class="card-body">
+      <form action="" method="POST" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="cancel_url" value="{{ cancel_url }}">
+        {{ form|crispy }}
+        <input class="btn btn-primary" type="submit" value="Submit">
+        <a href="{{ cancel_url }}" class="btn btn-light">Cancel</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+
