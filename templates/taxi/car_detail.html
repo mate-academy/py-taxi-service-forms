@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 
 {% block content %}
+  <h1>Car details: {{ car }}</h1>
   <p>Manufacturer: ({{ car.manufacturer.name }}, {{ car.manufacturer.country }})</p>
+
+  <div class="d-flex gap-2 my-3">
+    <a class="btn btn-primary" href="{% url 'taxi:car-update' pk=car.id %}">Update</a>
+    <a class="btn btn-primary" href="{% url 'taxi:car-delete' pk=car.id %}">Delete</a>
+  </div>
+  <hr>
   <h1>Drivers</h1>
   <hr>
   <ul>
