@@ -63,7 +63,7 @@ class CarDetailView(LoginRequiredMixin, generic.DetailView):
 
 class CarCreateView(LoginRequiredMixin, generic.CreateView):
     model = Car
-    form_class = CarForm
+    fields = "__all__"
     success_url = reverse_lazy("taxi:car-list")
 
 
