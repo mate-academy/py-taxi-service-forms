@@ -5,6 +5,7 @@ from django.views import generic
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .models import Driver, Car, Manufacturer
+from .forms import CarForm
 
 
 @login_required
@@ -67,8 +68,7 @@ class CarDetailView(LoginRequiredMixin, generic.DetailView):
 
 
 class CarCreateView(LoginRequiredMixin, generic.CreateView):
-    model = Car
-    fields = "__all__"
+    form_class = CarForm
     template_name = "taxi/car_form.html"
 
     def get_success_url(self):
@@ -77,7 +77,7 @@ class CarCreateView(LoginRequiredMixin, generic.CreateView):
 
 class CarUpdateView(LoginRequiredMixin, generic.UpdateView):
     model = Car
-    fields = "__all__"
+    form_class = CarForm
     template_name = "taxi/car_form.html"
 
     def get_success_url(self):
@@ -86,8 +86,7 @@ class CarUpdateView(LoginRequiredMixin, generic.UpdateView):
 
 class CarDeleteView(LoginRequiredMixin, generic.DeleteView):
     model = Car
-    fields = "__all__"
-    template_name = "taxi/car_confim_delete.html"
+    template_name = "taxi/car_conrfim_delete.html"
     success_url = reverse_lazy("taxi:car-list")
 
 
