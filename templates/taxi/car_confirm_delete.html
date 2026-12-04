@@ -5,7 +5,7 @@
   <p>Are you sure you want to delete the car?</p>
   <form action="" method="post">
     {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Yes, delete</button>
-    <a href="{% url 'taxi:car-list' %}" class="btn btn-secondary">Cancel</a>
+    <input type="submit" value="Yes,delete" class="btn btn-danger">
+    <a href="{{ request.META.HTTP_REFERER|default:car.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
   </form>
 {% endblock %}
