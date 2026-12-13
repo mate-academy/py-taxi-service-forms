@@ -7,11 +7,14 @@
     <div class="col-sm-2">
       <form action="" method="post">
         {% csrf_token %}
-        <button class="btn btn-danger">Yes, delete</button>
+        <button class="btn btn-danger">Delete</button>
       </form>
     </div>
     <div class="col-sm-2">
-      <a href="{% url 'taxi:car-list' %}" class="btn btn-success">No, not now</a>
+      <a href="{{ request.GET.next|default:'/' }}" class="btn btn-primary">
+        Cancel
+      </a>
     </div>
   </div>
+
 {% endblock  %}
