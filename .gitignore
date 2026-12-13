@@ -1,3 +1,4 @@
+
 .idea/
 .vscode/
 *.iml
@@ -5,5 +6,10 @@
 .DS_Store
 venv/
 .pytest_cache/
-**__pycache__/
-db.sqlite3
+**/__pycache__/
+
+# Database files
+*.sqlite3
+*.sqlite
+*.db
+*.db3
