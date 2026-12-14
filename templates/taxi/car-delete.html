@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h1>You are deleting {{ car.name }}</h1>
+  <h1>You are deleting {{ car.model }}</h1>
   <p>Are you sure?</p>
   <form action="" method="post">
   {% csrf_token %}
     <input type="submit" value="Yes, delete.">
+    <a href="{% url 'taxi:car-detail' pk=car.pk %}">No, take me back.</a>
   </form>
 {% endblock %}

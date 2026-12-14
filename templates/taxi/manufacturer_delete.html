@@ -6,5 +6,6 @@
   <form action="" method="post">
     {% csrf_token %}
     <input type="submit" value="Yes, delete.">
+    <a href="{% url 'taxi:manufacturer-list' %}">No, take me back.</a>
   </form>
 {% endblock %}
