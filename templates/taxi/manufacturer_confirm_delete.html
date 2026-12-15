@@ -15,7 +15,13 @@
     </button>
   </form>
 
+  {% if request.META.HTTP_REFERER %}
+  <a href="{{ request.META.HTTP_REFERER }}">
+    Cancel
+  </a>
+{% else %}
   <a href="{% url 'taxi:manufacturer-list' %}">
     Cancel
   </a>
+{% endif %}
 {% endblock %}
