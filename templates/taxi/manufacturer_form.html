@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <h1>{% if object %}Update{% else %}Create{% endif %} manufacturer</h1>
+
+  {% url "taxi:manufacturer-list" as manufacturer_list_url %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form|crispy }}
+
+    <input type="submit" value="Submit" class="btn btn-primary">
+    <a href="{{ request.META.HTTP_REFERER|default:manufacturer_list_url }}" class="btn btn-secondary">Cancel</a>
+  </form>
+{% endblock %}
