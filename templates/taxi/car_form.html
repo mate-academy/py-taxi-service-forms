@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+  {% if object %}
+    <h1>Update car</h1>
+  {% else %}
+    <h1>Create a car</h1>
+  {% endif %}
+
+  {% crispy form %}
+{% endblock %}
