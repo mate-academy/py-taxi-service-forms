@@ -51,3 +51,6 @@ typing_extensions==4.16.0
 tzdata==2026.5
 urllib3==2.7.0
 utils==1.0.2
+django-debug-toolbar
+django-crispy-forms
+crispy-bootstrap4
