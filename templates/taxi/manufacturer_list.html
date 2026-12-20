@@ -31,7 +31,7 @@
           </td>
 
           <td>
-            <a href="{% url 'taxi:manufacturer-delete' pk=manufacturer.pk %}"
+            <a href="{% url 'taxi:manufacturer-delete' pk=manufacturer.pk %}?next={{ request.get_full_path|urlencode }}"
                class="text-danger">
               Delete
             </a>

@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import generic
 
 from taxi.forms import CarForm
@@ -53,6 +54,22 @@ class ManufacturerDeleteView(
 ):
     model = Manufacturer
     success_url = reverse_lazy("taxi:manufacturer-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        previous_url = self.request.GET.get("next")
+
+        if url_has_allowed_host_and_scheme(
+            url=previous_url,
+            allowed_hosts={self.request.get_host()},
+            require_https=self.request.is_secure(),
+        ):
+            context["cancel_url"] = previous_url
+        else:
+            context["cancel_url"] = self.success_url
+
+        return context
 
 
 class CarListView(LoginRequiredMixin, generic.ListView):

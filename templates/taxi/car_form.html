@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <h1>{% if object %}Update{% else %}Create{% endif %} car</h1>
+
+  <form action="" method="post">
+    {% csrf_token %}
+    {{ form|crispy }}
+
+    <button type="submit" class="btn btn-primary">
+      Submit
+    </button>
+
+    {% if object %}
+      <a href="{% url 'taxi:car-detail' pk=object.pk %}"
+         class="btn btn-secondary">Cancel</a>
+    {% else %}
+      <a href="{% url 'taxi:car-list' %}"
+         class="btn btn-secondary">Cancel</a>
+    {% endif %}
+  </form>
+{% endblock %}
