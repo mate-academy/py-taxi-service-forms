@@ -6,18 +6,13 @@
 
   <form action="" method="post">
     {% csrf_token %}
-    {{ form|crispy }}
+    {% crispy form %}
 
     <button type="submit" class="btn btn-primary">
       Submit
     </button>
 
-    {% if object %}
-      <a href="{% url 'taxi:car-detail' pk=object.pk %}"
-         class="btn btn-secondary">Cancel</a>
-    {% else %}
-      <a href="{% url 'taxi:car-list' %}"
-         class="btn btn-secondary">Cancel</a>
-    {% endif %}
+    <a href="{{ cancel_url }}"
+       class="btn btn-secondary">Cancel</a>
   </form>
 {% endblock %}

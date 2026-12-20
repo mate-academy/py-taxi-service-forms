@@ -3,7 +3,7 @@
 {% block content %}
   <h1>
     Car list
-    <a href="{% url 'taxi:car-create' %}"
+    <a href="{% url 'taxi:car-create' %}?next={{ request.get_full_path|urlencode }}"
        class="btn btn-primary float-right">Create</a>
   </h1>
 
