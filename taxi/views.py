@@ -1,15 +1,16 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
-from django.views import generic
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import render
+from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views import generic
 
-from .models import Driver, Car, Manufacturer
+from taxi.forms import CarForm
+from taxi.models import Driver, Car, Manufacturer
 
 
 @login_required
 def index(request):
-    """View function for the home page of the site."""
-
     num_drivers = Driver.objects.count()
     num_cars = Car.objects.count()
     num_manufacturers = Manufacturer.objects.count()
@@ -27,11 +28,53 @@ def index(request):
     return render(request, "taxi/index.html", context=context)
 
 
+class CancelUrlMixin:
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        previous_url = (
+            self.request.GET.get("next")
+            or self.request.META.get("HTTP_REFERER")
+        )
+
+        if url_has_allowed_host_and_scheme(
+            url=previous_url,
+            allowed_hosts={self.request.get_host()},
+            require_https=self.request.is_secure(),
+        ):
+            context["cancel_url"] = previous_url
+        else:
+            context["cancel_url"] = self.success_url
+
+        return context
+
+
 class ManufacturerListView(LoginRequiredMixin, generic.ListView):
     model = Manufacturer
-    context_object_name = "manufacturer_list"
-    template_name = "taxi/manufacturer_list.html"
     paginate_by = 5
+
+
+class ManufacturerCreateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.CreateView
+):
+    model = Manufacturer
+    fields = ("name", "country")
+    success_url = reverse_lazy("taxi:manufacturer-list")
+
+
+class ManufacturerUpdateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.UpdateView
+):
+    model = Manufacturer
+    fields = ("name", "country")
+    success_url = reverse_lazy("taxi:manufacturer-list")
+
+
+class ManufacturerDeleteView(
+    LoginRequiredMixin, CancelUrlMixin, generic.DeleteView
+):
+    model = Manufacturer
+    success_url = reverse_lazy("taxi:manufacturer-list")
 
 
 class CarListView(LoginRequiredMixin, generic.ListView):
@@ -44,6 +87,29 @@ class CarDetailView(LoginRequiredMixin, generic.DetailView):
     model = Car
 
 
+class CarCreateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.CreateView
+):
+    model = Car
+    form_class = CarForm
+    success_url = reverse_lazy("taxi:car-list")
+
+
+class CarUpdateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.UpdateView
+):
+    model = Car
+    form_class = CarForm
+    success_url = reverse_lazy("taxi:car-list")
+
+
+class CarDeleteView(
+    LoginRequiredMixin, CancelUrlMixin, generic.DeleteView
+):
+    model = Car
+    success_url = reverse_lazy("taxi:car-list")
+
+
 class DriverListView(LoginRequiredMixin, generic.ListView):
     model = Driver
     paginate_by = 5
@@ -51,4 +117,6 @@ class DriverListView(LoginRequiredMixin, generic.ListView):
 
 class DriverDetailView(LoginRequiredMixin, generic.DetailView):
     model = Driver
-    queryset = Driver.objects.all().prefetch_related("cars__manufacturer")
+    queryset = Driver.objects.all().prefetch_related(
+        "cars__manufacturer"
+    )

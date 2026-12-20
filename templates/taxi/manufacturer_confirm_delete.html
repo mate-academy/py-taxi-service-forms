@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Delete manufacturer</h1>
+
+  <p>Are you sure you want to delete {{ manufacturer.name }}?</p>
+  <p>All associated cars will also be deleted.</p>
+
+  <form action="" method="post">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-danger">
+      Delete
+    </button>
+
+    <a href="{{ cancel_url }}"
+       class="btn btn-secondary">Cancel</a>
+  </form>
+{% endblock %}
