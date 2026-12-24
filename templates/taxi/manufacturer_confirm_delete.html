@@ -6,6 +6,7 @@
   <form method="post">
     {% csrf_token %}
     <input type="submit" value="Yes, delete">
-    <a href="{% url 'taxi:manufacturer-list' %}">Cancel</a>
+    {% url 'taxi:manufacturer-list' as fallback_url %}
+    <a href="{{ request.META.HTTP_REFERER|default:fallback_url }}" class="btn btn-secondary">Cancel</a>
   </form>
 {% endblock %}
