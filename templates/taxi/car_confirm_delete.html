@@ -6,6 +6,6 @@
   <form method="post">
     {% csrf_token %}
     <input type="submit" value="Yes, delete">
-    <a href="{% url 'taxi:car-list' %}">Cancel</a>
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
   </form>
 {% endblock %}
