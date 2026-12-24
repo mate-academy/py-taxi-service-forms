@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Delete manufacturer</h1>
+  <p>Are you sure you want to delete {{ manufacturer.name }}?</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="submit" value="Delete" class="btn btn-danger">
+    <input type="button" value="Cancel" class="btn btn-secondary" onclick="history.back()">
+  </form>
+{% endblock %}
