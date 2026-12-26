@@ -10,7 +10,8 @@ from django.views.generic import (
 )
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from .models import Driver, Car, Manufacturer
+from taxi.models import Driver, Car, Manufacturer
+from taxi.forms import CarForm
 
 
 @login_required
@@ -36,7 +37,6 @@ def index(request):
 
 class ManufacturerListView(LoginRequiredMixin, ListView):
     model = Manufacturer
-    context_object_name = "manufacturer_list"
     paginate_by = 5
 
 
@@ -69,13 +69,13 @@ class CarDetailView(LoginRequiredMixin, DetailView):
 
 class CarCreateView(LoginRequiredMixin, CreateView):
     model = Car
-    fields = "__all__"
+    form_class = CarForm
     success_url = reverse_lazy("taxi:car-list")
 
 
 class CarUpdateView(LoginRequiredMixin, UpdateView):
     model = Car
-    fields = "__all__"
+    form_class = CarForm
     success_url = reverse_lazy("taxi:car-list")
 
 
