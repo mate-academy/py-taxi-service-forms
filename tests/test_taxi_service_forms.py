@@ -20,6 +20,33 @@ class CarTest(TestCase):
             country="USA",
         )
 
+    def test_form_and_delete_pages_render(self):
+        car = Car.objects.create(
+            model="Continental", manufacturer=self.manufacturer
+        )
+        self.assertContains(self.client.get(reverse("taxi:car-list")), "Create car")
+        self.assertContains(
+            self.client.get(reverse("taxi:car-detail", args=[car.pk])),
+            "Update car",
+        )
+        self.assertContains(
+            self.client.get(reverse("taxi:car-create")),
+            'name="drivers"',
+        )
+        self.assertContains(
+            self.client.get(reverse("taxi:car-update", args=[car.pk])),
+            "Continental",
+        )
+        response = self.client.get(
+            reverse("taxi:car-delete", args=[car.pk]),
+            {"next": reverse("taxi:car-detail", args=[car.pk])},
+        )
+        self.assertContains(response, "Delete car")
+        self.assertEqual(
+            response.context["cancel_url"],
+            reverse("taxi:car-detail", args=[car.pk]),
+        )
+
     def test_create_car(self):
         response = self.client.post(
             reverse("taxi:car-create"),
@@ -74,6 +101,34 @@ class ManufacturerTest(TestCase):
             password="1qazcde3",
         )
         self.client.force_login(self.user)
+
+    def test_form_and_delete_pages_render(self):
+        manufacturer = Manufacturer.objects.create(
+            name="Lincoln", country="USA"
+        )
+        self.assertContains(
+            self.client.get(reverse("taxi:manufacturer-list")),
+            "Create manufacturer",
+        )
+        self.assertContains(
+            self.client.get(reverse("taxi:manufacturer-create")),
+            'name="country"',
+        )
+        self.assertContains(
+            self.client.get(
+                reverse("taxi:manufacturer-update", args=[manufacturer.pk])
+            ),
+            "Lincoln",
+        )
+        response = self.client.get(
+            reverse("taxi:manufacturer-delete", args=[manufacturer.pk]),
+            {"next": "https://example.com"},
+        )
+        self.assertContains(response, "Delete manufacturer")
+        self.assertEqual(
+            response.context["cancel_url"],
+            reverse("taxi:manufacturer-list"),
+        )
 
     def test_create_manufacturer(self):
         response = self.client.post(
