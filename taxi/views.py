@@ -36,23 +36,34 @@ class ManufacturerListView(LoginRequiredMixin, generic.ListView):
 
 
 class CancelUrlMixin:
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        possible_urls = (
-            self.request.GET.get("next"),
-            self.request.POST.get("next"),
-            self.request.META.get("HTTP_REFERER"),
-        )
-        context["cancel_url"] = self.success_url
+    def get_safe_url(self, names, use_referer=True):
+        possible_urls = [self.request.GET.get(name) for name in names]
+        possible_urls.extend(self.request.POST.get(name) for name in names)
+        if use_referer and self.request.method == "GET":
+            possible_urls.append(self.request.META.get("HTTP_REFERER"))
         for url in possible_urls:
             if url and url_has_allowed_host_and_scheme(
                 url,
                 allowed_hosts={self.request.get_host()},
                 require_https=self.request.is_secure(),
             ):
-                context["cancel_url"] = url
-                break
+                return url
+        return self.success_url
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = self.get_safe_url(("cancel", "next"))
         return context
+
+
+class ReturnAfterDeleteMixin(CancelUrlMixin):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["return_url"] = self.get_safe_url(("next",))
+        return context
+
+    def get_success_url(self):
+        return self.get_safe_url(("next",), use_referer=False)
 
 
 class ManufacturerCreateView(
@@ -72,7 +83,7 @@ class ManufacturerUpdateView(
 
 
 class ManufacturerDeleteView(
-    LoginRequiredMixin, CancelUrlMixin, generic.DeleteView
+    LoginRequiredMixin, ReturnAfterDeleteMixin, generic.DeleteView
 ):
     model = Manufacturer
     success_url = reverse_lazy("taxi:manufacturer-list")
@@ -100,7 +111,9 @@ class CarUpdateView(LoginRequiredMixin, CancelUrlMixin, generic.UpdateView):
     success_url = reverse_lazy("taxi:car-list")
 
 
-class CarDeleteView(LoginRequiredMixin, CancelUrlMixin, generic.DeleteView):
+class CarDeleteView(
+    LoginRequiredMixin, ReturnAfterDeleteMixin, generic.DeleteView
+):
     model = Car
     success_url = reverse_lazy("taxi:car-list")
 

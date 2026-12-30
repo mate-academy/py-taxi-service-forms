@@ -117,6 +117,25 @@ class CarTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Car.objects.filter(id=car.id).exists())
 
+    def test_delete_redirects_to_safe_return_url(self):
+        car = Car.objects.create(
+            model="Continental", manufacturer=self.manufacturer
+        )
+        response = self.client.post(
+            reverse("taxi:car-delete", args=[car.pk]),
+            {"next": "/cars/?page=2"},
+        )
+        self.assertRedirects(response, "/cars/?page=2", fetch_redirect_response=False)
+
+        car = Car.objects.create(
+            model="Navigator", manufacturer=self.manufacturer
+        )
+        response = self.client.post(
+            reverse("taxi:car-delete", args=[car.pk]),
+            {"next": "https://example.com"},
+        )
+        self.assertRedirects(response, reverse("taxi:car-list"))
+
 
 class ManufacturerTest(TestCase):
     def setUp(self) -> None:
@@ -221,3 +240,26 @@ class ManufacturerTest(TestCase):
         self.assertFalse(
             Manufacturer.objects.filter(id=manufacturer.id).exists()
         )
+
+    def test_delete_redirects_to_safe_return_url(self):
+        manufacturer = Manufacturer.objects.create(
+            name="Lincoln", country="USA"
+        )
+        response = self.client.post(
+            reverse("taxi:manufacturer-delete", args=[manufacturer.pk]),
+            {"next": "/manufacturers/?page=2"},
+        )
+        self.assertRedirects(
+            response,
+            "/manufacturers/?page=2",
+            fetch_redirect_response=False,
+        )
+
+        manufacturer = Manufacturer.objects.create(
+            name="Ford", country="USA"
+        )
+        response = self.client.post(
+            reverse("taxi:manufacturer-delete", args=[manufacturer.pk]),
+            {"next": "https://example.com"},
+        )
+        self.assertRedirects(response, reverse("taxi:manufacturer-list"))
