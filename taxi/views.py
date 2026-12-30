@@ -38,25 +38,34 @@ class ManufacturerListView(LoginRequiredMixin, generic.ListView):
 class CancelUrlMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        previous_url = self.request.GET.get("next")
-        if previous_url and url_has_allowed_host_and_scheme(
-            previous_url,
-            allowed_hosts={self.request.get_host()},
-            require_https=self.request.is_secure(),
-        ):
-            context["cancel_url"] = previous_url
-        else:
-            context["cancel_url"] = self.success_url
+        possible_urls = (
+            self.request.GET.get("next"),
+            self.request.POST.get("next"),
+            self.request.META.get("HTTP_REFERER"),
+        )
+        context["cancel_url"] = self.success_url
+        for url in possible_urls:
+            if url and url_has_allowed_host_and_scheme(
+                url,
+                allowed_hosts={self.request.get_host()},
+                require_https=self.request.is_secure(),
+            ):
+                context["cancel_url"] = url
+                break
         return context
 
 
-class ManufacturerCreateView(LoginRequiredMixin, generic.CreateView):
+class ManufacturerCreateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.CreateView
+):
     model = Manufacturer
     fields = ("name", "country")
     success_url = reverse_lazy("taxi:manufacturer-list")
 
 
-class ManufacturerUpdateView(LoginRequiredMixin, generic.UpdateView):
+class ManufacturerUpdateView(
+    LoginRequiredMixin, CancelUrlMixin, generic.UpdateView
+):
     model = Manufacturer
     fields = ("name", "country")
     success_url = reverse_lazy("taxi:manufacturer-list")
@@ -79,13 +88,13 @@ class CarDetailView(LoginRequiredMixin, generic.DetailView):
     model = Car
 
 
-class CarCreateView(LoginRequiredMixin, generic.CreateView):
+class CarCreateView(LoginRequiredMixin, CancelUrlMixin, generic.CreateView):
     model = Car
     form_class = CarForm
     success_url = reverse_lazy("taxi:car-list")
 
 
-class CarUpdateView(LoginRequiredMixin, generic.UpdateView):
+class CarUpdateView(LoginRequiredMixin, CancelUrlMixin, generic.UpdateView):
     model = Car
     form_class = CarForm
     success_url = reverse_lazy("taxi:car-list")

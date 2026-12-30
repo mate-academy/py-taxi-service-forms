@@ -5,8 +5,9 @@
   <h1>{% if object %}Update manufacturer{% else %}Create manufacturer{% endif %}</h1>
   <form method="post">
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{ cancel_url }}">
     {{ form|crispy }}
     <button class="btn btn-primary" type="submit">Save</button>
-    <a class="btn btn-secondary" href="{% url 'taxi:manufacturer-list' %}">Cancel</a>
+    <a class="btn btn-secondary" href="{{ cancel_url }}">Cancel</a>
   </form>
 {% endblock %}

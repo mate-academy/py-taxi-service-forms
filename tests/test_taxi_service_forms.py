@@ -47,6 +47,33 @@ class CarTest(TestCase):
             reverse("taxi:car-detail", args=[car.pk]),
         )
 
+    def test_cancel_returns_to_originating_page(self):
+        car = Car.objects.create(
+            model="Continental", manufacturer=self.manufacturer
+        )
+        detail_url = reverse("taxi:car-detail", args=[car.pk])
+        for view_name in ("car-update", "car-delete"):
+            with self.subTest(view=view_name):
+                response = self.client.get(
+                    reverse(f"taxi:{view_name}", args=[car.pk]),
+                    HTTP_REFERER=f"http://testserver{detail_url}",
+                )
+                self.assertEqual(
+                    response.context["cancel_url"],
+                    f"http://testserver{detail_url}",
+                )
+
+        response = self.client.get(
+            reverse("taxi:car-create"),
+            {"next": "/cars/?page=2"},
+        )
+        self.assertEqual(response.context["cancel_url"], "/cars/?page=2")
+        response = self.client.post(
+            reverse("taxi:car-create"),
+            {"model": "", "next": "/cars/?page=2"},
+        )
+        self.assertEqual(response.context["cancel_url"], "/cars/?page=2")
+
     def test_create_car(self):
         response = self.client.post(
             reverse("taxi:car-create"),
@@ -129,6 +156,31 @@ class ManufacturerTest(TestCase):
             response.context["cancel_url"],
             reverse("taxi:manufacturer-list"),
         )
+
+    def test_cancel_uses_safe_originating_page(self):
+        manufacturer = Manufacturer.objects.create(
+            name="Lincoln", country="USA"
+        )
+        list_url = reverse("taxi:manufacturer-list") + "?page=2"
+        for view_name in (
+            "manufacturer-create",
+            "manufacturer-update",
+            "manufacturer-delete",
+        ):
+            with self.subTest(view=view_name):
+                args = [] if view_name.endswith("create") else [manufacturer.pk]
+                url = reverse(f"taxi:{view_name}", args=args)
+                response = self.client.get(url, {"next": list_url})
+                self.assertEqual(response.context["cancel_url"], list_url)
+                response = self.client.get(
+                    url,
+                    {"next": "https://example.com"},
+                    HTTP_REFERER=f"http://testserver{list_url}",
+                )
+                self.assertEqual(
+                    response.context["cancel_url"],
+                    f"http://testserver{list_url}",
+                )
 
     def test_create_manufacturer(self):
         response = self.client.post(
