@@ -11,5 +11,9 @@
     <input type="submit" value="Yes, delete">
   </form>
 
-  <a href="{% url 'taxi:car-list' %}">Cancel</a>
+  {% if request.META.HTTP_REFERER %}
+    <a href="{{ request.META.HTTP_REFERER }}">Cancel</a>
+  {% else %}
+    <a href="{% url 'taxi:car-list' %}">Cancel</a>
+  {% endif %}
 {% endblock %}
